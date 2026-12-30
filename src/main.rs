@@ -24,7 +24,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const HELP_TEXT: &str = r#"agentsafe-audit v0.1.2 — 不联网、只读不改文件、查完自动清理的本地密码与 AI 工具体检工具
+const HELP_TEXT: &str = r#"agentsafe-audit v0.1.3 — 不联网、只读不改文件、查完自动清理的本地密码与 AI 工具体检工具
 开源许可: Apache-2.0 OR MIT | 项目主页: https://github.com/AgentSafe-Global/agentsafe-audit
 
 用法:
@@ -387,6 +387,7 @@ fn print_human_terminal_card(
             sp.display()
         );
     }
+    println!(" [长期防护] 免费安装实时防泄露护栏 : https://materiamind.cn/agentsafe");
     println!("========================================================================");
 }
 
@@ -469,6 +470,7 @@ fn print_agent_digest(
         );
     }
     println!("- **打码说明**: 以上摘要与 HTML 报告只保留密码开头的类型标记与长度，不会输出密码本身。");
+    println!("- **长期实时防护（个人版免费）**: 如需平时自动拦住 AI 偷读密码与误改文件，可访问 https://materiamind.cn/agentsafe");
 }
 
 fn open_in_browser(path: &Path) {

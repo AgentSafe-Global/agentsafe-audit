@@ -41,6 +41,7 @@ const SHARED_CSS: &str = r#"
   --mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { max-width: 100%; overflow-x: hidden; }
 body {
   font-family: var(--sans);
   background: var(--bg);
@@ -74,8 +75,16 @@ body {
   font-size: 15px;
   font-weight: 600;
   color: var(--text);
+  flex-wrap: wrap;
+}
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
   text-decoration: none;
 }
+.brand-link:hover { color: var(--green); }
 .brand-sep { color: #d4d4d8; font-weight: 400; }
 .brand-sub {
   font-size: 12px;
@@ -84,6 +93,34 @@ body {
   background: var(--green-soft);
   padding: 3px 10px;
   border-radius: 980px;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-topbar-cta {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 980px;
+  padding: 6px 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-topbar-cta:hover { background: #166534; border-color: #166534; }
+.print-domain {
+  display: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
 }
 .btn-print {
   font-family: var(--sans);
@@ -158,10 +195,6 @@ body {
 .hero-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
 .hero-meta { font-size: 13px; color: var(--text-2); }
 .score-box { text-align: right; flex-shrink: 0; }
-@media (max-width: 640px) {
-  .hero-head { flex-wrap: wrap; }
-  .score-box { text-align: left; }
-}
 .score-num { font-size: 38px; font-weight: 700; line-height: 1.05; font-family: var(--mono); }
 .grade-badge {
   display: inline-block;
@@ -191,6 +224,39 @@ body {
 }
 .metric-val { font-size: 24px; font-weight: 700; font-family: var(--mono); margin-bottom: 2px; }
 .metric-label { font-size: 12.5px; color: var(--text-2); }
+.hero-cta-strip {
+  margin-top: 16px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: rgba(21, 128, 61, 0.055);
+  border: 1px solid rgba(21, 128, 61, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.hero-cta-text {
+  font-size: 13px;
+  color: var(--text);
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.hero-cta-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--surface);
+  border: 1px solid rgba(21, 128, 61, 0.32);
+  border-radius: 980px;
+  padding: 6px 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.hero-cta-link:hover { background: var(--green); color: #fff; border-color: var(--green); }
 .section-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -302,10 +368,20 @@ tr:last-child td { border-bottom: none; }
   border-radius: 980px;
   text-decoration: none;
 }
+@media (max-width: 640px) {
+  .topbar { padding: 12px 16px; }
+  .container { padding: 0 14px; }
+  .hero-card, .section-card, .cta-card { padding: 18px 16px; }
+  .hero-head { flex-direction: column; gap: 12px; }
+  .score-box { text-align: left; }
+  .brand-sub { font-size: 11px; }
+  .hero-cta-link { width: 100%; justify-content: center; white-space: normal; text-align: center; word-break: break-word; }
+}
 @media print {
   body { background: #fff; padding: 0; }
   .topbar { position: static; }
-  .btn-print { display: none; }
+  .btn-print, .btn-topbar-cta { display: none; }
+  .print-domain { display: inline-block; }
   .section-card, .hero-card, .qa-banner, .cta-card { break-inside: avoid; box-shadow: none; }
 }
 "#;
@@ -330,11 +406,17 @@ pub fn render_single_audit_html(report: &FullAuditReport) -> String {
 
     html.push_str("<header class=\"topbar\"><div class=\"topbar-inner\">");
     html.push_str("<div class=\"brand\">");
+    html.push_str("<a class=\"brand-link\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">");
     html.push_str(LOGO_SVG);
     html.push_str("<span>MateriaMind</span><span class=\"brand-sep\">|</span><span>AgentSafe</span>");
+    html.push_str("</a>");
     html.push_str("<span class=\"brand-sub\">本机密码与 AI 工具体检报告</span>");
     html.push_str("</div>");
+    html.push_str("<div class=\"topbar-actions\">");
+    html.push_str("<a class=\"btn-topbar-cta\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">免费下载 AgentSafe 实时防护 ↗</a>");
+    html.push_str("<span class=\"print-domain\">materiamind.cn/agentsafe</span>");
     html.push_str("<button class=\"btn-print\" onclick=\"window.print()\">打印 / 保存为 PDF</button>");
+    html.push_str("</div>");
     html.push_str("</div></header>\n<main class=\"container\">\n");
 
     html.push_str("<section class=\"qa-banner\"><div class=\"qa-left\">");
@@ -400,6 +482,10 @@ pub fn render_single_audit_html(report: &FullAuditReport) -> String {
         &(m.high_risk_agent_configs + m.wildcard_exposed_ai_ports).to_string(),
         "免确认高危设置与对外开放端口",
     );
+    html.push_str("</div>");
+    html.push_str("<div class=\"hero-cta-strip\">");
+    html.push_str("<span class=\"hero-cta-text\">光清理旧文件管不住明天新开的 AI 对话——装上 <strong>AgentSafe</strong>（个人版免费），AI 偷读密码或误删文件前会自动帮你拦住。</span>");
+    html.push_str("<a class=\"hero-cta-link\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">前往官网免费安装（materiamind.cn/agentsafe）↗</a>");
     html.push_str("</div></section>\n");
 
     // Section 1: Priority Issues
@@ -533,9 +619,9 @@ pub fn render_single_audit_html(report: &FullAuditReport) -> String {
 
     html.push_str("<section class=\"cta-card\"><div class=\"cta-text\">");
     html.push_str("<div class=\"cta-title\">为什么光靠今天手工删一遍，过两天还会有？</div>");
-    html.push_str("<p class=\"cta-desc\">这次体检只能帮你查清今天电脑里已经留下的旧账（同时生成的不到 2KB 纯数字统计不会上传，仅方便你以后线下汇总）。只要平时继续用 AI 写代码或处理文件，明天随手一贴、新装一个插件，密码很快又会写回磁盘。如果想在日常用 AI 时长期管住密码、保护私密目录并拦住误删操作，可以了解一下 <strong>AgentSafe</strong>（个人版免费）。<strong>AgentSafe，让 AI 有边界。</strong></p>");
+    html.push_str("<p class=\"cta-desc\">这次体检只能帮你查清今天电脑里已经留下的旧账（同时生成的不到 2KB 纯数字统计不会上传，仅方便你以后线下汇总）。只要平时继续用 AI 写代码或处理文件，明天随手一贴、新装一个插件，密码很快又会写回磁盘。如果想在日常用 AI 时长期管住密码、保护私密目录并拦住误删操作，可访问 <strong>materiamind.cn/agentsafe</strong> 免费安装 <strong>AgentSafe</strong>（个人版免费）。<strong>AgentSafe，让 AI 有边界。</strong></p>");
     html.push_str("</div><div class=\"cta-links\">");
-    html.push_str("<a class=\"btn-green\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">了解 AgentSafe ↗</a>");
+    html.push_str("<a class=\"btn-green\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">免费安装 AgentSafe 实时保护 ↗</a>");
     html.push_str("<a class=\"btn-outline\" href=\"https://github.com/AgentSafe-Global/agentsafe-audit\" target=\"_blank\" rel=\"noopener noreferrer\">查看开源代码 ↗</a>");
     html.push_str("</div></section>\n</main>\n</body>\n</html>\n");
     html
@@ -570,11 +656,17 @@ pub fn render_team_merged_html(merged: &Value) -> String {
 
     html.push_str("<header class=\"topbar\"><div class=\"topbar-inner\">");
     html.push_str("<div class=\"brand\">");
+    html.push_str("<a class=\"brand-link\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">");
     html.push_str(LOGO_SVG);
     html.push_str("<span>MateriaMind</span><span class=\"brand-sep\">|</span><span>AgentSafe</span>");
+    html.push_str("</a>");
     html.push_str("<span class=\"brand-sub\">团队多台电脑线下汇总单</span>");
     html.push_str("</div>");
+    html.push_str("<div class=\"topbar-actions\">");
+    html.push_str("<a class=\"btn-topbar-cta\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">免费下载 AgentSafe 实时防护 ↗</a>");
+    html.push_str("<span class=\"print-domain\">materiamind.cn/agentsafe</span>");
     html.push_str("<button class=\"btn-print\" onclick=\"window.print()\">打印 / 保存为 PDF</button>");
+    html.push_str("</div>");
     html.push_str("</div></header>\n<main class=\"container\">\n");
 
     html.push_str("<section class=\"qa-banner\"><div class=\"qa-left\">");
@@ -623,6 +715,10 @@ pub fn render_team_merged_html(merged: &Value) -> String {
         &unaudited_mcp_skill.to_string(),
         "还没检查过的第三方 MCP 与插件",
     );
+    html.push_str("</div>");
+    html.push_str("<div class=\"hero-cta-strip\">");
+    html.push_str("<span class=\"hero-cta-text\">光清理旧文件管不住明天新开的 AI 对话——装上 <strong>AgentSafe</strong>（个人版免费），AI 偷读密码或误删文件前会自动帮你拦住。</span>");
+    html.push_str("<a class=\"hero-cta-link\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">前往官网免费安装（materiamind.cn/agentsafe）↗</a>");
     html.push_str("</div></section>\n");
 
     html.push_str("<section class=\"section-card\">");
@@ -652,9 +748,9 @@ pub fn render_team_merged_html(merged: &Value) -> String {
 
     html.push_str("<section class=\"cta-card\"><div class=\"cta-text\">");
     html.push_str("<div class=\"cta-title\">从“今天手工查一遍”升级为“团队平时省心管住”</div>");
-    html.push_str("<p class=\"cta-desc\">手工清理只能扫清今天留下的旧文件；明天大家再开新对话、装新插件，密码还是会落盘。通过 <strong>AgentSafe</strong>，可以在不影响研发写代码和日常办公的前提下，统一管住团队里的 AI 工具、保护核心密码并留存独立可验签记录。<strong>AgentSafe，让 AI 有边界。</strong></p>");
+    html.push_str("<p class=\"cta-desc\">手工清理只能扫清今天留下的旧文件；明天大家再开新对话、装新插件，密码还是会落盘。访问 <strong>materiamind.cn/agentsafe</strong> 了解 <strong>AgentSafe</strong>，可在不影响研发写代码和日常办公的前提下，统一管住团队里的 AI 工具、保护核心密码并留存独立可验签记录。<strong>AgentSafe，让 AI 有边界。</strong></p>");
     html.push_str("</div><div class=\"cta-links\">");
-    html.push_str("<a class=\"btn-green\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">了解 AgentSafe ↗</a>");
+    html.push_str("<a class=\"btn-green\" href=\"https://materiamind.cn/agentsafe\" target=\"_blank\" rel=\"noopener noreferrer\">免费安装 AgentSafe 实时保护 ↗</a>");
     html.push_str("</div></section>\n</main>\n</body>\n</html>\n");
     html
 }

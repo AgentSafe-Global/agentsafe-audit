@@ -20,7 +20,7 @@ set -eu
 # Hardcoded official repositories (no third-party URL override permitted)
 GH_REPO="AgentSafe-Global/agentsafe-audit"
 GITEE_REPO="agent-safe/agentsafe-audit"
-DEFAULT_TAG="v0.1.2"
+DEFAULT_TAG="v0.1.3"
 VERSION="${AGENTSAFE_AUDIT_VERSION:-$DEFAULT_TAG}"
 SOURCE_PREF="${AGENTSAFE_AUDIT_SOURCE:-github}"
 KEEP_BIN=0

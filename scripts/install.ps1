@@ -20,13 +20,13 @@ param(
     [string]$Workspace = "",
     [ValidateSet("gitee", "github")]
     [string]$Source = "gitee",
-    [string]$Version = "v0.1.2"
+    [string]$Version = "v0.1.3"
 )
 
 $ErrorActionPreference = "Stop"
 
 if ($Version -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
-    Write-Error "[ABORT] Invalid Version format: '$Version' (expected vX.Y.Z, e.g. v0.1.2)"
+    Write-Error "[ABORT] Invalid Version format: '$Version' (expected vX.Y.Z, e.g. v0.1.3)"
     exit 2
 }
 
