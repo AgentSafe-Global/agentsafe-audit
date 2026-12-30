@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="o16c-left" x1="80" y1="430" x2="280" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d0b"/>
+      <stop offset="55%" stop-color="#141e19"/>
+      <stop offset="100%" stop-color="#27352e"/>
+    </linearGradient>
+    <linearGradient id="o16c-right" x1="256" y1="62" x2="432" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="45%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="o16c-bar" x1="176" y1="358" x2="366" y2="358" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+  </defs>
+  <!-- Left Obsidian Wing (Widened negative-space aperture for 16px/22px) -->
+  <path d="M238 66 C245 52 263 52 270 66 L288 102 L156 378 C146 398 134 418 114 418 H86 C71 418 62 403 69 389 L238 66 Z"
+        fill="url(#o16c-left)"/>
+  <!-- Lower Boundary Threshold Bar (Optical 16px gap) -->
+  <path d="M212 346 H350 L386 418 H222 C207 418 198 403 205 389 L212 346 Z"
+        fill="url(#o16c-bar)"/>
+  <!-- Right Emerald Gate Blade (Widened diagonal channel) -->
+  <path d="M292 238 L322 174 C328 162 336 162 342 174 L443 389 C450 403 441 418 426 418 H378 L292 238 Z"
+        fill="url(#o16c-right)"/>
+</svg>

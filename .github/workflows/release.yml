@@ -1,0 +1,149 @@
+name: Release Static Zero-Network Binaries, 6-Target Matrix & Air-Gapped Container QA
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  zero-network-boundary-gate:
+    name: Verify Zero Network Crates & Multi-Env Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Enforce Zero Network Dependencies in Cargo.lock
+        run: |
+          TREE="$(cargo tree)"
+          echo "$TREE"
+          for FORBIDDEN in reqwest ureq hyper tokio mio curl rustls openssl-sys socket2; do
+            if echo "$TREE" | grep -qE "\\b${FORBIDDEN}\\b"; then
+              echo "::error::Forbidden network crate detected: $FORBIDDEN"
+              exit 1
+            fi
+          done
+      - name: Run Cross-Platform & Multi-Environment Unit Tests
+        run: cargo test --locked
+
+  build:
+    needs: zero-network-boundary-gate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            asset: agentsafe-audit-x86_64-unknown-linux-musl
+            smoke: linux_alpine_airgap
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-latest
+            asset: agentsafe-audit-aarch64-unknown-linux-musl
+            smoke: none
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            asset: agentsafe-audit-aarch64-apple-darwin
+            smoke: macos_dual_arch
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            asset: agentsafe-audit-x86_64-pc-windows-msvc.exe
+            smoke: windows_ps_and_gitbash
+          - target: aarch64-pc-windows-msvc
+            os: windows-latest
+            asset: agentsafe-audit-aarch64-pc-windows-msvc.exe
+            smoke: none
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install musl-tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get update -qq
+          if [ "${{ matrix.target }}" = "aarch64-unknown-linux-musl" ]; then
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends musl-tools gcc-aarch64-linux-gnu
+          else
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends musl-tools
+          fi
+      - name: Build Static Release Binary
+        shell: bash
+        run: |
+          if [ "${{ matrix.target }}" = "aarch64-unknown-linux-musl" ]; then
+            export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=aarch64-linux-gnu-gcc
+          fi
+          cargo build --release --target ${{ matrix.target }}
+          mkdir -p dist
+          if [[ "${{ matrix.asset }}" == *.exe ]]; then
+            cp "target/${{ matrix.target }}/release/agentsafe-audit.exe" "dist/${{ matrix.asset }}"
+          else
+            cp "target/${{ matrix.target }}/release/agentsafe-audit" "dist/${{ matrix.asset }}"
+          fi
+          if [ "${{ matrix.smoke }}" = "macos_dual_arch" ]; then
+            rustup target add x86_64-apple-darwin
+            cargo build --release --target x86_64-apple-darwin
+            cp "target/x86_64-apple-darwin/release/agentsafe-audit" "dist/agentsafe-audit-x86_64-apple-darwin"
+          fi
+      - name: Air-Gapped Alpine Container Smoke Test (--network=none)
+        if: matrix.smoke == 'linux_alpine_airgap'
+        run: |
+          chmod +x "dist/${{ matrix.asset }}"
+          docker run --rm --network=none -v "$PWD/dist:/bin_under_test:ro" alpine:3.20 sh -c '
+            cd /tmp
+            /bin_under_test/agentsafe-audit-x86_64-unknown-linux-musl self-check
+            /bin_under_test/agentsafe-audit-x86_64-unknown-linux-musl scan --agent
+            test -f /tmp/agentsafe-audit-report.html
+            test -f /tmp/agentsafe-audit-summary.json
+          '
+      - name: macOS Native Ephemeral Installer Smoke Test
+        if: matrix.smoke == 'macos_dual_arch'
+        run: |
+          mkdir -p target/release
+          cp "dist/${{ matrix.asset }}" target/release/agentsafe-audit
+          sh scripts/install.sh --local --agent --out /tmp/mac-report.html --summary-out /tmp/mac-sum.json
+          test -f /tmp/mac-report.html
+      - name: Windows PowerShell & Git Bash Smoke Test
+        if: matrix.smoke == 'windows_ps_and_gitbash'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path target\release -Force | Out-Null
+          Copy-Item "dist\${{ matrix.asset }}" target\release\agentsafe-audit.exe -Force
+          powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Agent
+          if (-not (Test-Path agentsafe-audit-report.html)) { throw "Missing Windows HTML report" }
+          & "C:\Program Files\Git\bin\bash.exe" -lc "sh scripts/install.sh --local --agent --no-files"
+      - name: Generate SLSA Build Provenance Attestation
+        if: github.event.repository.private == false
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/agentsafe-audit-*"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.target }}
+          path: dist/agentsafe-audit-*
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd artifacts
+          sha256sum agentsafe-audit-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/agentsafe-audit-*
+            artifacts/SHA256SUMS.txt
