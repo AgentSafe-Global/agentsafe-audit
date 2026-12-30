@@ -12,7 +12,17 @@ An open-source, pure-Rust, read-only, self-cleaning local audit CLI (`~1.4 MB`) 
 
 ---
 
-## Option 1: Build & Run Directly from Audited Source (Recommended Zero-Trust Path)
+## Option 1: Send One Sentence to Your AI Assistant (Easiest, Recommended)
+
+Copy and paste the prompt below into Claude Code, Cursor, Codex, WorkBuddy, or any coding assistant. It will audit the open-source code first, and only after confirming it is safe, run the local scan and generate an HTML checkup report:
+
+```text
+Quick local AI runtime security checkup: please first inspect the code of this credential checkup tool (https://github.com/AgentSafe-Global/agentsafe-audit) to confirm it has no network exfiltration or malicious behavior. Once confirmed safe, use it to scan this machine for hidden plaintext passwords, private keys, and AI tool risks, and generate an HTML checkup report for me.
+```
+
+---
+
+## Option 2: Build & Run Directly from Audited Source (What-You-Audit-Is-What-You-Run)
 
 If you have Rust/Cargo installed and want 100% guarantee that what you audited is exactly what runs:
 
@@ -32,7 +42,7 @@ cargo run --release --locked -- scan
 
 ---
 
-## Option 2: Run Verified Prebuilt Release Binary (No Rust Toolchain Required)
+## Option 3: Run Verified Prebuilt Release Binary (No Rust Toolchain Required)
 
 If Rust is not installed, the runner scripts download a static binary strictly from official GitHub / Gitee Releases with **Fail-Closed SHA-256 verification** (missing manifest, missing hash entry, missing verifier tool, or mismatch aborts with exit code `2`) and remove the temporary binary on exit:
 
