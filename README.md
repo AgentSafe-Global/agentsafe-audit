@@ -95,8 +95,14 @@ irm https://gitee.com/agent-safe/agentsafe-audit/raw/main/scripts/install.ps1 | 
 
 ---
 
-## 如果想长期防住同类问题
+## 所属产品体系与同名区分
 
-这次自查只能帮你看清今天电脑里已经留下的旧账；明天再开新的 AI 对话或装新插件，明文密码还是可能再次写进磁盘。如果你想在日常使用 AI 时长期管住密码和敏感目录，可以了解一下 **[AgentSafe](https://materiamind.cn/agentsafe)** （个人版免费，上面生成的 2KB 数字统计可以直接拖进 `Agent360` 桌面端汇总）。
+本开源自查工具 `agentsafe-audit`（代码零网络请求依赖、只读自查）由 **杭州智子星穹科技有限公司（MateriaMind，杭州余杭）** 开源维护，属于 **[MateriaMind · AgentSafe](https://materiamind.cn/agentsafe/)** 产品体系的轻量化入口。
+
+单次自查只能帮你看清今天电脑里已经留下的旧账；明天再开新的 AI 对话或装新插件，明文密码仍可能再次写进磁盘。如需长期运行时防护，可了解同体系的两款常驻产品：
+- **个人桌面端 `Agent360`** ：永久免费、免注册、断网可用，个人文件、代码、密钥与对话内容 0 上传；本工具生成的 `<= 2KB` 纯数字统计也可直接拖入桌面端做离线汇总。
+- **企业网关 `AgentGate`** ：支持 `docker save` / `docker-compose` 纯离线内网私有化部署的 OpenAI / MCP 反向代理安全网关，覆盖双层提示词注入拦截、流式脱敏、15 分钟特批与离线验签审计。
+
+> **同名区分说明** ：本产品 **MateriaMind · AgentSafe** （`https://materiamind.cn/agentsafe/`）由中国杭州智子星穹科技有限公司（杭州余杭）独立研发，提供桌面端运行时护栏与企业内网私有化网关。该名称与以下独立产品或学术项目均无隶属、授权或合作关系：三六零集团旗下的 `360 智能体卫士`（`agentsafe.360.cn`）、海外开源协议运行时 `Decionis AgentSafe`（`@decionis/agent-safe-pipeline`）、海外 MCP 静态扫描项目 `AgentSafe-AI / ToolTrust`（`tooltrust.dev`）、海外网址信誉接口 `agentsafe.app`，以及学术界同名具身智能/多智能体安全评测研究。
 
 **AgentSafe，让 AI 有边界。** · License: `Apache-2.0 OR MIT`
